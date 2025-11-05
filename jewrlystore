@@ -1,0 +1,159 @@
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const PAGES = {
+  HOME: "HOME",
+  BUY: "BUY",
+  SELL: "SELL",
+  LOGIN: "LOGIN",
+  ABOUT: "ABOUT",
+  CONTACT: "CONTACT",
+  CART: "CART"
+};
+
+export default function JewelryShop() {
+  const [page, setPage] = useState(PAGES.HOME);
+  const [cart, setCart] = useState([]);
+  const [user, setUser] = useState({ email: "", password: "" });
+  const [products] = useState([
+    { id: 1, title: "خاتم الألماس", price: 1200, img: "https://images.unsplash.com/photo-1612205488334-76bbd92e2b4b?q=80&w=1200" },
+    { id: 2, title: "قلادة اللؤلؤ", price: 900, img: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?q=80&w=1200" },
+    { id: 3, title: "سوار ذهبي", price: 700, img: "https://images.unsplash.com/photo-1600185365932-0a27093f63a6?q=80&w=1200" },
+    { id: 4, title: "قرط فضة فاخر", price: 500, img: "https://images.unsplash.com/photo-1617099212847-3b6bd93fd9a4?q=80&w=1200" }
+  ]);
+
+  const addToCart = (product) => setCart([...cart, product]);
+  const removeFromCart = (id) => setCart(cart.filter((item) => item.id !== id));
+
+  const pageVariants = {
+    initial: { opacity: 0, y: 20 },
+    animate: { opacity: 1, y: 0 },
+    exit: { opacity: 0, y: -20 }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-rose-50 to-white text-gray-900 overflow-hidden">
+      <header className="bg-white/80 backdrop-blur-md shadow sticky top-0 z-50">
+        <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+          <h1 className="text-3xl font-extrabold tracking-wide text-rose-700">💎 متجر المجوهرات</h1>
+          <nav className="flex gap-4 text-sm md:text-base">
+            <button onClick={() => setPage(PAGES.HOME)} className="hover:text-rose-600 transition">الرئيسية</button>
+            <button onClick={() => setPage(PAGES.BUY)} className="hover:text-rose-600 transition">الشراء</button>
+            <button onClick={() => setPage(PAGES.SELL)} className="hover:text-rose-600 transition">البيع</button>
+            <button onClick={() => setPage(PAGES.ABOUT)} className="hover:text-rose-600 transition">عن المتجر</button>
+            <button onClick={() => setPage(PAGES.CONTACT)} className="hover:text-rose-600 transition">تواصل معنا</button>
+            <button onClick={() => setPage(PAGES.LOGIN)} className="hover:text-rose-600 transition">تسجيل الدخول</button>
+            <button onClick={() => setPage(PAGES.CART)} className="bg-rose-600 text-white px-3 py-1 rounded transition hover:bg-rose-700">🛒 السلة ({cart.length})</button>
+          </nav>
+        </div>
+      </header>
+
+      <main className="container mx-auto px-6 py-10 relative">
+        <AnimatePresence mode="wait">
+          {page === PAGES.HOME && (
+            <motion.section
+              key="home"
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              variants={pageVariants}
+              transition={{ duration: 0.5 }}
+              className="text-center"
+            >
+              <h2 className="text-5xl font-bold mb-6 text-rose-700">أهلاً بك في عالم الفخامة</h2>
+              <p className="text-gray-700 mb-10 text-lg">اكتشف أجمل الحلي والمجوهرات بأناقة لا تضاهى</p>
+              <div className="flex justify-center gap-6">
+                <button onClick={() => setPage(PAGES.BUY)} className="bg-rose-600 text-white px-6 py-3 rounded-full shadow hover:bg-rose-700 transition">ابدأ التسوق</button>
+                <button onClick={() => setPage(PAGES.SELL)} className="border border-rose-600 text-rose-700 px-6 py-3 rounded-full hover:bg-rose-50 transition">اعرض مجوهراتك للبيع</button>
+              </div>
+            </motion.section>
+          )}
+
+          {page === PAGES.BUY && (
+            <motion.section key="buy" initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.5 }}>
+              <h3 className="text-3xl font-semibold mb-6 text-center">منتجاتنا المميزة</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {products.map((p) => (
+                  <motion.div whileHover={{ scale: 1.03 }} key={p.id} className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition">
+                    <img src={p.img} alt={p.title} className="w-full h-64 object-cover" />
+                    <div className="p-4 text-center">
+                      <h4 className="font-semibold text-lg">{p.title}</h4>
+                      <p className="text-rose-600 font-bold mb-2">{p.price} د.ت</p>
+                      <button onClick={() => addToCart(p)} className="bg-rose-600 text-white px-4 py-2 rounded hover:bg-rose-700 transition">أضف إلى السلة</button>
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.section>
+          )}
+
+          {page === PAGES.SELL && (
+            <motion.section key="sell" initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.5 }} className="max-w-lg mx-auto bg-white p-8 rounded-2xl shadow-lg">
+              <h3 className="text-3xl font-semibold mb-6 text-center text-rose-700">اعرض مجوهراتك للبيع</h3>
+              <form onSubmit={(e) => { e.preventDefault(); alert("تم إرسال طلب البيع بنجاح!"); }} className="space-y-4">
+                <input required placeholder="اسم المنتج" className="w-full border p-3 rounded" />
+                <input required placeholder="السعر بالدينار" type="number" className="w-full border p-3 rounded" />
+                <input required placeholder="رابط الصورة" className="w-full border p-3 rounded" />
+                <textarea required placeholder="الوصف" className="w-full border p-3 rounded" />
+                <button type="submit" className="w-full bg-rose-600 text-white py-3 rounded hover:bg-rose-700 transition">إرسال الطلب</button>
+              </form>
+            </motion.section>
+          )}
+
+          {page === PAGES.LOGIN && (
+            <motion.section key="login" initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.5 }} className="max-w-md mx-auto bg-white p-8 rounded-2xl shadow-lg">
+              <h3 className="text-3xl font-semibold mb-6 text-center text-rose-700">تسجيل الدخول</h3>
+              <form onSubmit={(e) => { e.preventDefault(); alert(`مرحباً ${user.email}`); }} className="space-y-4">
+                <input type="email" required placeholder="البريد الإلكتروني" value={user.email} onChange={(e) => setUser({ ...user, email: e.target.value })} className="w-full border p-3 rounded" />
+                <input type="password" required placeholder="كلمة المرور" value={user.password} onChange={(e) => setUser({ ...user, password: e.target.value })} className="w-full border p-3 rounded" />
+                <button type="submit" className="w-full bg-rose-600 text-white py-3 rounded hover:bg-rose-700 transition">تسجيل الدخول</button>
+              </form>
+            </motion.section>
+          )}
+
+          {page === PAGES.ABOUT && (
+            <motion.section key="about" initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.5 }} className="text-center max-w-2xl mx-auto">
+              <h3 className="text-3xl font-semibold mb-4 text-rose-700">عن متجر المجوهرات</h3>
+              <p className="text-gray-700 leading-relaxed">نحن متجر متخصص في بيع وشراء المجوهرات الأصلية ذات الجودة العالية. هدفنا تقديم منتجات فاخرة تجمع بين الجمال والفخامة والذوق الرفيع. فريقنا يحرص على ضمان تجربة تسوق استثنائية وآمنة لعملائنا.</p>
+            </motion.section>
+          )}
+
+          {page === PAGES.CONTACT && (
+            <motion.section key="contact" initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.5 }} className="max-w-lg mx-auto bg-white p-8 rounded-2xl shadow-lg">
+              <h3 className="text-3xl font-semibold mb-6 text-center text-rose-700">تواصل معنا</h3>
+              <form onSubmit={(e) => { e.preventDefault(); alert("تم إرسال رسالتك بنجاح!"); }} className="space-y-4">
+                <input required placeholder="اسمك الكامل" className="w-full border p-3 rounded" />
+                <input required placeholder="البريد الإلكتروني" type="email" className="w-full border p-3 rounded" />
+                <textarea required placeholder="رسالتك" className="w-full border p-3 rounded h-32" />
+                <button type="submit" className="w-full bg-rose-600 text-white py-3 rounded hover:bg-rose-700 transition">إرسال</button>
+              </form>
+            </motion.section>
+          )}
+
+          {page === PAGES.CART && (
+            <motion.section key="cart" initial="initial" animate="animate" exit="exit" variants={pageVariants} transition={{ duration: 0.5 }} className="max-w-2xl mx-auto bg-white p-8 rounded-2xl shadow-lg">
+              <h3 className="text-3xl font-semibold mb-6 text-center text-rose-700">سلة المشتريات</h3>
+              {cart.length === 0 ? (
+                <p className="text-center text-gray-600">سلتك فارغة حالياً</p>
+              ) : (
+                <ul className="divide-y">
+                  {cart.map((item) => (
+                    <li key={item.id} className="flex justify-between items-center py-3">
+                      <span>{item.title}</span>
+                      <span className="text-rose-600 font-bold">{item.price} د.ت</span>
+                      <button onClick={() => removeFromCart(item.id)} className="text-sm text-gray-500 hover:text-red-600">إزالة</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </main>
+
+      <footer className="bg-white/70 backdrop-blur-md border-t mt-16 text-center py-6 text-gray-700 text-sm">
+        © {new Date().getFullYear()} متجر المجوهرات · جميع الحقوق محفوظة · تصميم تفاعلي بواسطة React + Tailwind + Framer Motion
+      </footer>
+    </div>
+  );
+}
